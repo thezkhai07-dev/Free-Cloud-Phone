@@ -32,18 +32,29 @@ jobs:
         with:
           packages: ''
 
-      - name: Install Android 17 SDK and build tools
+      - name: Install Android SDK 36
         run: |
-          sdkmanager --channel=3 --install \
-            "platforms;android-37" \
-            "build-tools;37.0.0" \
+          sdkmanager --install \
+            "platforms;android-36" \
+            "build-tools;36.1.0" \
             "ndk;27.3.13750724" \
             "cmake;3.22.1"
 
-      - name: Download QEMU VM source
+      - name: Download and prepare QEMU source
         run: |
           git clone --depth 1 https://github.com/xoureldeen/Vectras-VM-Android.git upstream
           chmod +x upstream/gradlew
+
+          sed -i 's/compileSdk = 37/compileSdk = 36/' upstream/app/build.gradle
+
+          sed -i 's/compileSdkVersion 37/compileSdkVersion 36/' \
+            upstream/terminal-view/build.gradle \
+            upstream/terminal-emulator/build.gradle
+
+          sed -i \
+            -e 's/coreKtx = "1.19.0"/coreKtx = "1.17.0"/' \
+            -e 's/glide = "5.0.9"/glide = "4.16.0"/' \
+            upstream/gradle/libs.versions.toml
 
       - name: Build debug APK
         working-directory: upstream
