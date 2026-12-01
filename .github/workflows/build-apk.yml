@@ -32,11 +32,11 @@ jobs:
         with:
           packages: ''
 
-      - name: Install Android build packages
+      - name: Install Android 17 SDK and build tools
         run: |
-          sdkmanager --install \
-            "platforms;android-36" \
-            "build-tools;36.1.0" \
+          sdkmanager --channel=3 --install \
+            "platforms;android-37" \
+            "build-tools;37.0.0" \
             "ndk;27.3.13750724" \
             "cmake;3.22.1"
 
@@ -44,7 +44,6 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/xoureldeen/Vectras-VM-Android.git upstream
           chmod +x upstream/gradlew
-          sed -i 's/compileSdk = 37/compileSdk = 36/' upstream/app/build.gradle
 
       - name: Build debug APK
         working-directory: upstream
