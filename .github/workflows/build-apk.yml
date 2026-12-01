@@ -35,7 +35,7 @@ jobs:
       - name: Install Android build packages
         run: |
           sdkmanager --install \
-            "platforms;android-37" \
+            "platforms;android-36" \
             "build-tools;36.1.0" \
             "ndk;27.3.13750724" \
             "cmake;3.22.1"
@@ -44,13 +44,14 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/xoureldeen/Vectras-VM-Android.git upstream
           chmod +x upstream/gradlew
+          sed -i 's/compileSdk = 37/compileSdk = 36/' upstream/app/build.gradle
 
       - name: Build debug APK
         working-directory: upstream
-        env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.3.13750724
-          ANDROID_NDK_ROOT: ${{ env.ANDROID_HOME }}/ndk/27.3.13750724
-        run: ./gradlew --no-daemon :app:assembleDebug
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.3.13750724"
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/27.3.13750724"
+          ./gradlew --no-daemon :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
