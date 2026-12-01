@@ -1,0 +1,62 @@
+
+name: Build Free Cloud Phone APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-apk.yml"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install build tools
+        run: |
+          sdkmanager --install \
+            "platforms;android-37" \
+            "build-tools;36.1.0" \
+            "ndk;27.3.13750724" \
+            "cmake;3.22.1"
+          yes | sdkmanager --licenses
+
+      - name: Download QEMU VM source
+        run: |
+          git clone --depth 1 \
+            https://github.com/xoureldeen/Vectras-VM-Android.git upstream
+          chmod +x upstream/gradlew
+
+      - name: Build APK
+        working-directory: upstream
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.3.13750724
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.3.13750724
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Free-Cloud-Phone-QEMU-baseline
+          path: upstream/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+          
