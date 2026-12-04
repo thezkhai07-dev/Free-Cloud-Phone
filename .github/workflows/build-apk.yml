@@ -1,73 +1,27 @@
-
-name: Build Free Cloud Phone APK
-
+name: Build Forgetax Sword Test APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths:
-      - ".github/workflows/build-apk.yml"
-      - "README.md"
-
+    branches: [ main, master ]
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-
     steps:
-      - name: Checkout project
+      - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Set up Java 21
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: ''
-
-      - name: Install Android SDK 36
-        run: |
-          sdkmanager --install \
-            "platforms;android-36" \
-            "build-tools;36.1.0" \
-            "ndk;27.3.13750724" \
-            "cmake;3.22.1"
-
-      - name: Download and prepare QEMU source
-        run: |
-          git clone --depth 1 https://github.com/xoureldeen/Vectras-VM-Android.git upstream
-          chmod +x upstream/gradlew
-
-          sed -i 's/compileSdk = 37/compileSdk = 36/' upstream/app/build.gradle
-
-          sed -i 's/compileSdkVersion 37/compileSdkVersion 36/' \
-            upstream/terminal-view/build.gradle \
-            upstream/terminal-emulator/build.gradle
-
-          sed -i \
-            -e 's/coreKtx = "1.19.0"/coreKtx = "1.17.0"/' \
-            -e 's/glide = "5.0.9"/glide = "4.16.0"/' \
-            upstream/gradle/libs.versions.toml
-
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
-        working-directory: upstream
-        run: |
-          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.3.13750724"
-          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/27.3.13750724"
-          ./gradlew --no-daemon :app:assembleDebug
-
+        run: gradle --no-daemon assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Free-Cloud-Phone-QEMU-baseline
-          path: upstream/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
-          
+          name: Forgetax-Sword-Test-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
